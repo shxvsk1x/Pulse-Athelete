@@ -97,3 +97,10 @@ Pulse gives general guidance, not medical advice.
 - **Team view** (coach): per-sport table, pain flags, meal-photo counts, CSV.
 - **Meal photos:** optional. A small thumbnail stays on the device; coaches only see how many meals were photo-logged.
 - **Admin:** in Firestore, create `admins/{your uid}` (any field). Open Admin in the coach app to list schools, coaches, students and reports, reset a school's coach code, or suspend new coach sign-ups for a school. Your uid is shown on the Admin page.
+
+## Pilot numbers and feedback (added December 2026)
+
+- **Usage counts:** once a day, each signed-in person's app saves a small record: the date, their role and school, and how many sessions, meals, drinks and check-ins they logged that day. It holds counts only, never food names, weights, notes or chats. Only Pulse admins can list these records.
+- **Feedback:** students see a "How is Pulse going?" card on Today after three active days (at most once every two weeks, with a Later button). Anyone signed in can also send feedback from Profile (students) or Account (coaches and trainers): a 1 to 5 rating, a 0 to 10 "would you tell a teammate" score, what they use most, what works and what is missing.
+- **Admin page:** admins now see **Pilot numbers** at the top of Admin: sign-ups, students active this week and in the last 28 days, how many students who joined over a week ago are still active, sessions, meals and drinks logged, average rating and recommend score, a daily-active chart, all feedback, and a ready-to-copy line for the pitch. **Usage CSV** (people shown as P1, P2…) and **Feedback CSV** download the raw numbers.
+- **After merging:** publish the updated `firestore.rules` in the Firebase console (Firestore → Rules → Publish). Until then, usage and feedback saves are refused and the admin page shows a note.
