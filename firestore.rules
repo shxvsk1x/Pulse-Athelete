@@ -189,6 +189,31 @@ service cloud.firestore {
       allow get, list: if isAdmin();
       allow update: if isAdmin();
     }
+    // pilot usage: one doc per person per day with counts only. The person writes their own; only admins can list them.
+    match /usage/{id} {
+      allow create, update: if signedIn() && request.resource.data.uid == request.auth.uid
+        && id == request.auth.uid + '_' + request.resource.data.date
+        && request.resource.data.keys().hasOnly(['uid', 'role', 'school', 'date', 'sessions', 'food', 'drinks', 'checkins', 'at'])
+        && request.resource.data.date is string && request.resource.data.date.size() == 10
+        && request.resource.data.role is string && request.resource.data.role.size() <= 12
+        && request.resource.data.school is string && request.resource.data.school.size() <= 80
+        && request.resource.data.sessions is number && request.resource.data.food is number
+        && request.resource.data.drinks is number && request.resource.data.checkins is number;
+      allow get: if signedIn() && resource.data.uid == request.auth.uid;
+      allow list: if isAdmin();
+    }
+    // in-app feedback: anyone signed in can send one; only the sender and admins can read it
+    match /feedback/{id} {
+      allow create: if signedIn() && request.resource.data.by == request.auth.uid
+        && request.resource.data.keys().hasOnly(['by', 'role', 'school', 'grade', 'rating', 'nps', 'likes', 'good', 'fix', 'at'])
+        && request.resource.data.rating is number && request.resource.data.rating >= 1 && request.resource.data.rating <= 5
+        && request.resource.data.nps is number && request.resource.data.nps >= -1 && request.resource.data.nps <= 10
+        && request.resource.data.likes is list && request.resource.data.likes.size() <= 8
+        && request.resource.data.good is string && request.resource.data.good.size() <= 500
+        && request.resource.data.fix is string && request.resource.data.fix.size() <= 500;
+      allow get: if signedIn() && resource.data.by == request.auth.uid;
+      allow list: if isAdmin();
+    }
     // coach <-> student messages, same school only
     match /messages/{id} {
       allow create: if signedIn() && request.resource.data.from == request.auth.uid && exists(meDoc())
