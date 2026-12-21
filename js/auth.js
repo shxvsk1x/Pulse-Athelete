@@ -153,7 +153,7 @@ function accountCard() {
   if (!u) return `<div class="acct"><span class="acct-ic">${IC.user}</span><div><b>You are using Pulse as a guest</b><p>Your plan lives only in this browser. Create an account to keep it safe, use it on your phone and laptop, and let your coaches follow your progress.</p></div>
     <div class="acct-acts"><a class="btn btn-primary" href="#/signup">Create an account</a><a class="btn btn-ghost" href="#/login">Log in</a></div></div>`;
   return `<div class="acct"><span class="acct-ic acc">${esc(initials(u.name))}</span><div><b>${esc(u.name)}</b><p>${esc(u.email)} · ${esc(Cloud.schoolName(S.profile.school || u.school, S.profile.schoolName) || 'Not at a school')}${S.profile.grade ? ` · grade ${esc(S.profile.grade)}` : ''}</p></div>
-    <div class="acct-acts">${adultMode() ? '' : `<a class="btn btn-ghost" href="#/coach">${IC.coach}Coach access</a>`}<a class="btn btn-ghost" href="#/trainer">${IC.coach}Trainer</a><a class="btn btn-ghost" href="#/friends">${IC.coach}Friends</a><button class="btn btn-quiet" data-act="sign-out">${IC.logout}Sign out</button></div></div>`;
+    <div class="acct-acts">${adultMode() ? '' : `<a class="btn btn-ghost" href="#/coach">${IC.coach}Coach access</a>`}<a class="btn btn-ghost" href="#/trainer">${IC.coach}Trainer</a><a class="btn btn-ghost" href="#/friends">${IC.coach}Friends</a>${adultMode() ? '' : `<a class="btn btn-ghost" href="#/clubs">${IC.coach}Clubs</a>`}<button class="btn btn-quiet" data-act="sign-out">${IC.logout}Sign out</button></div></div>`;
 }
 
 /* ---------- sync ---------- */

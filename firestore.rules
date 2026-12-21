@@ -227,6 +227,35 @@ service cloud.firestore {
       allow delete: if signedIn() && resource.data.uid == request.auth.uid;
     }
 
+    // school clubs. Visible only inside one school. A student suggests (pending), a coach of that school approves, closes or removes.
+    // Members are stored by first name only. There is no chat. A student can join only an approved club of their own school,
+    // and only if no parent request of theirs is still pending, declined or withdrawn.
+    function inSchool(school) { return signedIn() && exists(meDoc()) && school is string && school != '' && me().school == school; }
+    match /clubs/{id} {
+      allow get, list: if inSchool(resource.data.school);
+      allow create: if signedIn() && inSchool(request.resource.data.school) && request.resource.data.by == request.auth.uid
+        && request.resource.data.name is string && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 40
+        && request.resource.data.about is string && request.resource.data.about.size() <= 200
+        && request.resource.data.when is string && request.resource.data.when.size() <= 60
+        && request.resource.data.where is string && request.resource.data.where.size() <= 60
+        && ((me().role == 'student' && request.resource.data.status == 'pending') || (me().role == 'coach' && request.resource.data.status == 'approved'));
+      allow update: if isCoach() && me().school == resource.data.school && request.resource.data.school == resource.data.school
+        && request.resource.data.by == resource.data.by && request.resource.data.status in ['approved', 'declined', 'closed'];
+      allow delete: if (isCoach() && me().school == resource.data.school) || (signedIn() && resource.data.by == request.auth.uid && resource.data.status == 'pending');
+    }
+    match /clubMembers/{id} {
+      allow get, list: if inSchool(resource.data.school);
+      allow create: if signedIn() && me().role == 'student' && request.resource.data.uid == request.auth.uid && inSchool(request.resource.data.school)
+        && id == request.resource.data.club + '_' + request.auth.uid
+        && get(/databases/$(database)/documents/clubs/$(request.resource.data.club)).data.status == 'approved'
+        && get(/databases/$(database)/documents/clubs/$(request.resource.data.club)).data.school == request.resource.data.school
+        && request.resource.data.name is string && request.resource.data.name.size() <= 20
+        && (!exists(/databases/$(database)/documents/parentConsents/$(request.auth.uid))
+            || get(/databases/$(database)/documents/parentConsents/$(request.auth.uid)).data.status == 'granted');
+      allow update: if false;
+      allow delete: if signedIn() && (resource.data.uid == request.auth.uid || (isCoach() && me().school == resource.data.school));
+    }
+
     match /results/{id} {
       allow get: if signedIn();
       allow list: if isCoach() && resource.data.school == me().school;

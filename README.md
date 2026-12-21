@@ -97,3 +97,8 @@ Pulse gives general guidance, not medical advice.
 - **Team view** (coach): per-sport table, pain flags, meal-photo counts, CSV.
 - **Meal photos:** optional. A small thumbnail stays on the device; coaches only see how many meals were photo-logged.
 - **Admin:** in Firestore, create `admins/{your uid}` (any field). Open Admin in the coach app to list schools, coaches, students and reports, reset a school's coach code, or suspend new coach sign-ups for a school. Your uid is shown on the Admin page.
+
+## Settings, help centre and school clubs (added December 2026)
+
+- **Settings and help:** a Help page (sidebar, and the info icon in the top bar) with appearance, sound, reminders, consent status, export, delete and sign out in one place, a searchable FAQ, and a Report a problem button. Coaches, trainers and parents get an FAQ for their role on their Account page.
+- **Clubs:** a student suggests a club (a morning walk, a lunchtime run), a coach at the same school approves or declines it, and students join approved clubs. Clubs are visible only inside one school, members show as first names only, there is no chat, and a coach can close a club or remove a member at any time. Students under 18 need parent consent before they can suggest or join, and withdrawing consent removes them from every club. Collections: `clubs/{id}` and `clubMembers/{club_uid}`. Publish the new `firestore.rules` before using clubs with real accounts.

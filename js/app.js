@@ -3,10 +3,10 @@
    ========================================================= */
 
 const LS = 'pulse.v3', LS_DRAFT = 'pulse.draft', LS_PREFS = 'pulse.prefs', LS_THEME = 'pulse.theme';
-const APP_VIEWS = ['today', 'plan', 'session', 'fuel', 'progress', 'ask', 'coach', 'friends', 'trainer', 'results', 'board', 'profile', 'missed'];
+const APP_VIEWS = ['today', 'plan', 'session', 'fuel', 'progress', 'ask', 'coach', 'friends', 'trainer', 'results', 'board', 'clubs', 'profile', 'help', 'missed'];
 /* someone who is not at a school (university, or an adult) never sees the school-only tabs */
 const adultMode = () => !!(S && S.profile && !S.sample && !S.profile.school);
-const SCHOOL_ONLY = ['coach', 'results', 'board'];
+const SCHOOL_ONLY = ['coach', 'results', 'board', 'clubs'];
 const HIDDEN_NAV = ['missed'];
 const navViews = () => APP_VIEWS.filter(v => !HIDDEN_NAV.includes(v) && !(adultMode() && SCHOOL_ONLY.includes(v)));
 const LANDING_SECTIONS = ['method', 'product', 'block', 'science', 'faq'];
@@ -23,6 +23,8 @@ const VIEW_META = {
   missed: { t: 'Missed day', ic: 'today' },
   results: { t: 'Results', ic: 'medal' },
   board: { t: 'Leaderboard', ic: 'medal' },
+  clubs: { t: 'Clubs', ic: 'coach' },
+  help: { t: 'Help', ic: 'info' },
   profile: { t: 'Profile', ic: 'profile' }
 };
 
@@ -485,6 +487,7 @@ function showApp(view) {
             <h1 class="pg" id="pg-title"></h1><span class="crumb" id="pg-crumb"></span>
             <div class="topbar-r">
               <button class="icon-btn" data-act="cmdk" aria-label="Search and commands" data-tip="Search  ⌘K">${IC.search}</button>
+              <a class="icon-btn" href="#/help" data-nav="help" aria-label="Help and settings" data-tip="Help">${IC.info}</a>
               <button class="icon-btn" data-act="theme" data-theme-ic aria-label="Toggle dark mode">${isDark() ? IC.sun : IC.moon}</button>
               <a class="top-avatar" href="#/profile" data-nav="profile" aria-label="Profile">${esc(initials(S.profile.name))}</a>
             </div>
