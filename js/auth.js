@@ -109,6 +109,7 @@ async function afterSignIn(guest, kind) {
   const u = Cloud.user;
   store.del('pulse.entry');
   Object.assign(COACH, { roster: [], pending: [], loaded: false, loading: false, err: '' });
+  if (typeof AD !== 'undefined') Object.assign(AD, { ok: null, done: false, loading: false, schools: [], coaches: [], students: [], parents: [], reports: [], err: '' });   // forget admin results so the next sign-in checks again
   AUTHF = { role: 'student', sports: [] };
   if (u.role === 'parent') { S = REAL = null; UI.screen = null; navigate('requests'); setTimeout(() => toast(`<b>Welcome, ${esc(u.name.split(' ')[0])}.</b> ${kind === 'signup' ? 'Check your email to verify it, then approve your child’s request.' : ''}`), 300); return; }
   if (u.role === 'trainer') { S = REAL = null; UI.screen = null; navigate('students'); setTimeout(() => toast(`<b>Welcome, ${esc(u.name.split(' ')[0])}.</b> ${kind === 'signup' ? 'Check your email to verify it, then add your first client.' : ''}`), 300); return; }
@@ -128,6 +129,7 @@ async function signOut() {
   await Cloud.signOut();
   store.del('pulse.entry');
   Object.assign(COACH, { roster: [], pending: [], loaded: false, loading: false, err: '' });
+  if (typeof AD !== 'undefined') Object.assign(AD, { ok: null, done: false, loading: false, schools: [], coaches: [], students: [], parents: [], reports: [], err: '' });   // forget admin results so the next sign-in checks again
   Object.assign(FR, { loaded: false, loading: false, err: '', ships: [], feeds: {}, code: '', busy: false }); Sync.last = ''; Sync.lastFeed = ''; Sync.lastTr = '';
   Object.assign(TR, { loaded: false, loading: false, err: '', links: [], code: '', busy: false });
   REAL = S = null; UI.screen = null; UI.draft = null; stopRest();
