@@ -66,7 +66,7 @@ document.addEventListener('input', e => {
   });
   const none = document.getElementById('hp-none'); if (none) none.hidden = any || !q;
 });
-const helpCard = role => `<section class="card c-12"><div class="card-h"><h3>Help centre</h3><span class="label">Answers for ${role === 'coach' ? 'coaches' : role === 'trainer' ? 'trainers' : 'parents and guardians'}</span></div><div class="card-b hp">${faqHtml(role)}</div></section>`;
+const helpCard = role => `<section class="card c-12"><div class="card-h"><h3>Help centre</h3><span class="label">Answers for ${role === 'coach' ? 'coaches' : role === 'trainer' ? 'trainers' : 'parents and guardians'}</span></div><div class="card-b hp">${faqHtml(role)}<p class="muted" style="font-size:13px;margin-top:14px"><a href="#/privacy">Privacy</a> · <a href="#/terms">Terms</a>${PULSE_CONFIG.feedbackUrl ? ` · <a href="${esc(PULSE_CONFIG.feedbackUrl)}" target="_blank" rel="noopener">Give feedback</a>` : ''}</p></div></section>`;
 
 /* ---------- student page: settings + help ---------- */
 VIEWS.help = () => {
@@ -88,6 +88,7 @@ VIEWS.help = () => {
     <div class="dash">${settings}
       <section class="card c-12"><div class="card-h"><h3>Help centre</h3><span class="label">Search or browse</span></div><div class="card-b hp">${faqHtml('student')}</div></section>
       <section class="card c-12"><div class="card-b"><div class="set-row" style="padding:0"><div><b>Still stuck, or something looks wrong?</b><span>Tell us what happened. Reports go to the Pulse admins. If someone is in danger right now, tell a trusted adult or call your local emergency number first.</span></div>${sample ? '' : reportBtn({}, 'Report a problem')}</div></div></section>
+      <section class="card c-12"><div class="card-b"><div class="set-row" style="padding:0"><div><b>Privacy and terms</b><span>What Pulse keeps and who can see it, and the rules of using it</span></div><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn btn-ghost btn-sm" href="#/privacy">Privacy</a><a class="btn btn-ghost btn-sm" href="#/terms">Terms</a></div></div>${PULSE_CONFIG.feedbackUrl ? `<div class="set-row" style="padding:14px 0 0"><div><b>Tell us what you think</b><span>A two-minute survey. It helps decide what to build next.</span></div><a class="btn btn-primary btn-sm" href="${esc(PULSE_CONFIG.feedbackUrl)}" target="_blank" rel="noopener">Give feedback</a></div>` : ''}</div></section>
       <p class="muted c-12" style="font-size:12.5px;max-width:60em">Pulse gives general training and nutrition guidance, not medical advice. If you are under 18, train with supervision where you can, and check with a coach, parent or doctor before starting a new programme, especially if you have an injury or a health condition.</p>
     </div>`;
 };

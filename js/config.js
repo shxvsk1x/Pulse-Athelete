@@ -33,5 +33,11 @@ window.PULSE_CONFIG = {
 
   /* Demo mode only: the code a coach types to create a coach account.
      With Firebase, each school's code lives in Firestore instead (see README). */
-  demoCoachCode: 'PULSE-COACH'
+  demoCoachCode: 'PULSE-COACH',
+
+  /* Shown on the Privacy and Terms pages when set, e.g. 'you@example.com'. */
+  contactEmail: '',
+
+  /* A feedback survey link (for example a Google Form). The Help page shows a Give feedback button when this is set. */
+  feedbackUrl: ''
 };

@@ -60,6 +60,7 @@ function showAuth(kind) {
       <h1>${kind === 'signup' ? (coach ? 'Follow your <em>athletes.</em>' : parent ? 'Approve your <em>child.</em>' : trainer ? 'Follow your <em>clients.</em>' : 'Create your <em>account.</em>') : 'Log in to <em>Pulse.</em>'}</h1>
       <form class="auth-form" id="auth-form" data-kind="${kind}" novalidate>${form}
         <div class="form-err" id="auth-err" role="alert" hidden></div>
+        ${kind === 'signup' ? '<p class="muted" style="font-size:12.5px;margin:0">By creating an account you agree to the <a href="#/terms">Terms</a> and the <a href="#/privacy">Privacy page</a>. Coaches at your school can see a progress summary. Under-18s share nothing until a parent approves.</p>' : ''}
         <button class="btn btn-primary btn-lg" type="submit" id="auth-go">${kind === 'signup' ? 'Create account' : 'Log in'} ${IC.arrow}</button>
       </form>
       <p class="auth-links">${kind === 'signup' ? 'Already have an account? <a href="#/login">Log in</a>' : 'New to Pulse? <a href="#/signup">Create an account</a>'}<span>·</span><button type="button" class="link-tip" data-act="go-guest">Continue as a guest</button></p>
