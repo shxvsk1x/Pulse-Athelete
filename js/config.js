@@ -39,5 +39,5 @@ window.PULSE_CONFIG = {
   contactEmail: '',
 
   /* A feedback survey link (for example a Google Form). The Help page shows a Give feedback button when this is set. */
-  feedbackUrl: ''
+  feedbackUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSd0xYQDbAbrSFXYgiVKyIKWqOC18eyF_GF31OD8zPHMaHjbfA/viewform'
 };
