@@ -26,7 +26,7 @@ const FAQ = [
   ['I am 14. Is lifting safe at my age?', 'Supervised strength training is widely recommended for teenagers. Pulse starts newer lifters at moderate effort, focuses on technique in the Base week and never programmes maximal lifts. If you have an injury or a health condition, check with a coach, parent or doctor first.'],
   ['Does it work for vegetarian or vegan athletes?', 'Yes. Meal ideas and the food search respect vegetarian, vegan and pescatarian diets, and skip anything containing allergens you list, from dairy and gluten to peanuts and sesame. The foods are the ones you actually eat, like dal, paneer, poha and idli.'],
   ['How does the morning check-in change my session?', 'Sleep, soreness and energy combine into a readiness score out of 100. Above 70 you train as planned. Between 45 and 70 Pulse tells you to stay at the low end of the effort range. Below 45 it suggests a recovery day instead.'],
-  ['Where is my data stored?', 'As a guest, only in this browser on this device. With an account, your plan is saved to your school’s secure Pulse database so it follows you to any device. Coaches for your sports see a progress summary only: sessions, weigh-in trend, water, protein and readiness. Your food log, meal plan and exercises stay private.']
+  ['Where is my data stored?', 'As a guest, only in this browser on this device. With an account, your plan is saved to your school’s secure Pulse database so it follows you to any device. Coaches at your school who coach your sports see a progress summary: sessions, weigh-in trend, water, protein and readiness, plus the food you logged in the last 7 days, and your allergies and injuries. Under-18s share nothing until a parent approves. Your meal plan, Ask Pulse chats and meal photos are never shared.']
 ];
 
 let landingCleanup = [];
@@ -137,7 +137,7 @@ function showLanding(section) {
       <div><a class="brand" href="#/"><span class="brand-mark">${IC.mark}</span>Pulse</a><p class="muted" style="font-size:14px;margin-top:14px;max-width:24em">Training and fuel planning for student athletes. Built for school gyms, busy weeks and growing bodies.</p></div>
       <div><h4>Product</h4><ul><li><a href="#/method">How it works</a></li><li><a href="#/product">Inside the app</a></li><li><a href="#/block">The block</a></li><li><a href="#/science">Science</a></li></ul></div>
       <div><h4>Start</h4><ul><li><a href="#/start">${have ? 'Rebuild my plan' : 'Build my plan'}</a></li><li><a href="#/sample">Sample athlete</a></li>${have ? '<li><a href="#/today">Open my plan</a></li>' : ''}<li><a href="#/faq">FAQ</a></li></ul></div>
-      <div><h4>Legal</h4><ul><li><button data-act="legal" data-v="privacy">Privacy</button></li><li><button data-act="legal" data-v="terms">Terms</button></li><li><button data-act="cmdk"><span style="display:inline-flex;gap:6px;align-items:center">Shortcuts <span class="kbd">⌘K</span></span></button></li></ul></div>
+      <div><h4>Legal</h4><ul><li><a href="#/privacy">Privacy</a></li><li><a href="#/terms">Terms</a></li><li><button data-act="cmdk"><span style="display:inline-flex;gap:6px;align-items:center">Shortcuts <span class="kbd">⌘K</span></span></button></li></ul></div>
     </div>
     <div class="foot-note"><span>Pulse gives general guidance, not medical advice. Check with a coach, parent or doctor before starting a new programme.</span><span>© ${new Date().getFullYear()} Pulse</span></div>
   </div></footer></div>`;
@@ -290,14 +290,3 @@ function previewHTML(v) {
   return `<div class="dash"><div class="card c-7" style="background:var(--surface)"><div class="card-h"><h3>Training load</h3><span class="label">8 weeks</span></div><div class="card-b">${loadChartSVG(weeks)}<div class="acwr"><div><div class="label">Acute : chronic</div><div class="v" style="margin-top:6px">${fmt1(r)}</div></div><div style="flex:1"><p><b>${r <= 1.3 && r >= .8 ? 'Sweet spot.' : r > 1.5 ? 'Spike.' : r < .8 ? 'Under-loaded.' : 'Caution.'}</b> Hover the bars for weekly detail.</p><div class="zone"><i style="left:${clamp(r / 2, 0, 1) * 100}%"></i></div></div></div></div></div>
     <div class="card c-5" style="background:var(--surface)"><div class="card-h"><h3>Personal bests</h3></div><div class="card-b"><ul class="pb-list">${pb.map(([n, x]) => `<li><div><div class="nm">${esc(n)}</div><div class="dt">${fmtDate(parseIso(x.date))}</div></div><b>${fmt1(x.kg)} kg</b></li>`).join('')}</ul></div></div></div>`;
 }
-
-/* legal modals */
-ACT.legal = el => {
-  const p = el.dataset.v === 'privacy';
-  openModal({
-    title: p ? 'Privacy' : 'Terms of use', size: 560,
-    body: `<div class="prose">${p ? `<p>As a guest, everything you enter is stored only in your browser on this device. If you create an account, your plan and logs are saved to the school’s Pulse database (Google Firebase) so you can use them on any device.</p><h4>What coaches see</h4><p>Coaches for the sports you play at your school see a progress summary: sessions done, weigh-in trend, water, protein and readiness percentages, and supplement requests with the doctor’s note you send. They do not see your food log, meal plan, exercises or chats with Ask Pulse.</p><h4>What we collect</h4><p>No analytics, ads or trackers. Fonts load from Google Fonts.</p><h4>Your control</h4><p>Export or delete your data from the Profile page at any time.</p>`
-      : `<p>Pulse provides general training and nutrition guidance for educational purposes. It is not medical advice and does not replace a qualified coach, doctor or dietitian.</p><h4>Train safely</h4><p>Use good technique, train with supervision where possible and stop if you feel pain. If you are under 18, check with a parent or guardian before starting a new programme.</p><h4>No warranty</h4><p>Pulse is provided as is. You are responsible for how you use the plans it generates.</p>`}</div>`,
-    actions: [{ label: 'Close', kind: 'btn-primary' }]
-  });
-};
