@@ -1505,3 +1505,19 @@ textarea.input { height: auto; padding: 10px 12px; resize: vertical; line-height
 
 .prog { margin-top: 8px; font-size: 13px; line-height: 1.4; padding: 8px 10px; border-radius: 10px; background: rgba(127,127,127,.12); }
 .prog.up { background: rgba(60,180,100,.14); } .prog.down { background: rgba(230,160,40,.16); }
+
+/* help centre and clubs */
+.supp-list li.club { grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
+.hp .hp-search { margin-bottom: 14px; }
+.hp .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.hp-cat { margin-top: 18px; }
+.hp-cat[hidden], .hp-item[hidden] { display: none; }
+.hp-cat-t { margin-bottom: 4px; }
+.hp-item { border-bottom: 1px solid var(--line); }
+.hp-item summary { list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 0; cursor: pointer; font-weight: 550; font-size: 14.5px; border-radius: 4px; }
+.hp-item summary::-webkit-details-marker { display: none; }
+.hp-item .pm { position: relative; width: 12px; height: 12px; flex: none; }
+.hp-item .pm::before, .hp-item .pm::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1.5px; margin-top: -.75px; background: var(--ink); transition: transform var(--t-3) var(--ease); }
+.hp-item .pm::after { transform: rotate(90deg); }
+.hp-item[open] .pm::after { transform: rotate(0); }
+.hp-item .ans { color: var(--ink-2); font-size: 14px; line-height: 1.55; padding: 0 28px 16px 0; max-width: 46em; }
