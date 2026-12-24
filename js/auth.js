@@ -166,6 +166,9 @@ const Sync = {
     if (!this.ok()) return;
     try {
       await Cloud.saveState(REAL);
+      /* totals for the pilot summary: when they last used Pulse and how many sessions they have logged. Counts only, never content,
+         and only for people whose data may be shared (adults, or under-18s with a parent's approval) */
+      try { const n = REAL.log.sessions.length, st = this.stat || {}; if (consentOK(REAL) && (n !== st.n || Date.now() - (st.t || 0) > 6 * 36e5)) { await Cloud.updateProfile({ sessionsDone: n, activeAt: Date.now() }); this.stat = { n, t: Date.now() }; } } catch (e) { /* not important enough to fail a sync */ }
       const docs = progressDocs(REAL), key = JSON.stringify(docs);
       if (key !== this.last) { await Cloud.publishProgress(docs); this.last = key; }
       if (REAL.friendsOn === true || REAL.friendsOn === false) {

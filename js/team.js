@@ -82,16 +82,22 @@ const _cacc = coachAccount; coachAccount = function () { return _cacc().replace(
 const _tacc = trainerAccount; trainerAccount = function () { return _tacc().replace(/(<p class="muted c-12"[^>]*>)/, `<section class="card c-12"><div class="card-b settings"><div class="set-row"><div><b>Report a problem</b><span>Anything unsafe or wrong. It goes to the Pulse admins.</span></div>${reportBtn({}, 'Report')}</div></div></section>$1`); };
 
 /* ---------- multi-school admin ---------- */
-const AD = { ok: null, schools: [], coaches: [], students: [], reports: [], loading: false, err: '' };
+const AD = { ok: null, schools: [], coaches: [], students: [], parents: [], reports: [], loading: false, err: '' };
 async function adminLoad() {
   AD.loading = true;
   try {
     AD.ok = !!(await Cloud.gget('admins', Cloud.user.uid));
-    if (AD.ok) { const [s, c, st, r] = await Promise.all([Cloud.gquery('schools', []), Cloud.gquery('users', [['role', 'coach']]), Cloud.gquery('users', [['role', 'student']]), Cloud.gquery('reports', [])]); AD.schools = s; AD.coaches = c; AD.students = st; AD.reports = r.sort((a, b) => b.at - a.at); }
+    if (AD.ok) { const [s, c, st, r, pa] = await Promise.all([Cloud.gquery('schools', []), Cloud.gquery('users', [['role', 'coach']]), Cloud.gquery('users', [['role', 'student']]), Cloud.gquery('reports', []), Cloud.gquery('users', [['role', 'parent']])]); AD.schools = s; AD.coaches = c; AD.students = st; AD.parents = pa; AD.reports = r.sort((a, b) => b.at - a.at); }
     AD.err = '';
   } catch (e) { AD.err = e.message || 'Could not load.'; AD.ok = AD.ok === null ? false : AD.ok; }
   AD.loading = false; AD.done = true;
 }
+function pilotStats() {
+  const now = Date.now(), wk = now - 7 * 864e5, day = 864e5, st = AD.students;
+  const days = [...Array(14)].map((_, i) => { const d = new Date(now - (13 - i) * day), a = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); return { label: d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }), n: st.filter(u => u.createdAt >= a && u.createdAt < a + day).length }; });
+  return { students: st.length, new7: st.filter(u => u.createdAt >= wk).length, active7: st.filter(u => u.activeAt >= wk).length, sessions: st.reduce((t, u) => t + (u.sessionsDone || 0), 0), days, max: Math.max(1, ...days.map(d => d.n)) };
+}
+function pilotText() { const P = pilotStats(); return `Pulse pilot, ${new Date().toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })}: ${plural(AD.schools.length, 'school')}, ${plural(P.students, 'student')} signed up (${P.new7} in the last 7 days), ${P.active7} active in the last 7 days, ${P.sessions} sessions logged, ${plural(AD.coaches.length, 'coach', 'coaches')}, ${plural(AD.parents.length, 'parent')}.`; }
 function coachAdmin() {
   const u = Cloud.user;
   if (!AD.done) { if (!AD.loading) adminLoad().then(() => { if (UI.coachView === 'admin') coachDraw(); }); return `<div class="empty" style="padding:60px 8px"><span class="spin lg"></span><h4>Checking access…</h4></div>`; }
@@ -99,12 +105,18 @@ function coachAdmin() {
     <div class="card"><div class="card-b"><span class="label">Your account ID</span><p><code id="adm-id" style="user-select:all;overflow-wrap:anywhere">${esc(u.uid)}</code></p></div></div>`;
   const nStu = id => AD.students.filter(s => s.school === id).length, nCo = id => AD.coaches.filter(c => c.school === id).length;
   const open = AD.reports.filter(r => r.status !== 'resolved');
+  const P = pilotStats();
   return `<div class="ph"><div><div class="label">Admin</div><h2 style="margin-top:8px">All <em>schools.</em></h2><p>${plural(AD.schools.length, 'school')}, ${plural(AD.coaches.length, 'coach', 'coaches')}, ${plural(AD.students.length, 'student')}.</p></div></div>
-    <div class="dash"><section class="card c-12"><div class="card-h"><h3>Schools</h3></div><div class="card-b"><ul class="supp-list">${AD.schools.map(s => `<li><div style="min-width:0;flex:1"><div class="nm">${esc(s.name || s.id)} ${s.suspended ? '<span class="pill bad">Suspended</span>' : ''}</div><div class="mac">${plural(nCo(s.id), 'coach', 'coaches')} · ${plural(nStu(s.id), 'student')}</div></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-ghost btn-sm" data-act="ad-code" data-id="${esc(s.id)}">Reset coach code</button><button class="btn btn-ghost btn-sm" data-act="ad-susp" data-id="${esc(s.id)}">${s.suspended ? 'Reinstate' : 'Suspend sign-ups'}</button></div></li>`).join('') || '<li class="muted">No schools yet.</li>'}</ul></div></section>
+    <div class="dash"><section class="card c-12"><div class="card-h"><h3>Pilot summary</h3><button class="btn btn-ghost btn-sm" data-act="ad-copy">Copy for a slide</button></div><div class="card-b">
+      <div class="pl-stats">${[['Students signed up', P.students], ['New in the last 7 days', P.new7], ['Active in the last 7 days', P.active7], ['Sessions logged', P.sessions], ['Coaches', AD.coaches.length], ['Parents signed up', AD.parents.length]].map(([l, v]) => `<div class="pl-stat"><div class="pl-num">${v}</div><div class="label">${l}</div></div>`).join('')}</div>
+      <div class="label" style="margin:16px 0 6px">New student sign-ups, last 14 days</div>
+      <div class="pl-bars" role="img" aria-label="New student sign-ups per day for the last 14 days: ${P.days.map(d => d.n).join(', ')}">${P.days.map(d => `<div class="pl-bar" title="${d.label}: ${d.n}"><i style="height:${Math.round(100 * d.n / P.max)}%"></i><span>${d.label.replace(/\D/g, "")}</span></div>`).join('')}</div>
+      <p class="muted" style="font-size:12.5px;margin-top:12px">Totals only, no names. “Active” and “sessions” count students whose data can be shared: adults, and under-18s whose parent has approved. A student who has not opened Pulse since this update shows no activity yet.</p></div></section><section class="card c-12"><div class="card-h"><h3>Schools</h3></div><div class="card-b"><ul class="supp-list">${AD.schools.map(s => `<li><div style="min-width:0;flex:1"><div class="nm">${esc(s.name || s.id)} ${s.suspended ? '<span class="pill bad">Suspended</span>' : ''}</div><div class="mac">${plural(nCo(s.id), 'coach', 'coaches')} · ${plural(nStu(s.id), 'student')}</div></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-ghost btn-sm" data-act="ad-code" data-id="${esc(s.id)}">Reset coach code</button><button class="btn btn-ghost btn-sm" data-act="ad-susp" data-id="${esc(s.id)}">${s.suspended ? 'Reinstate' : 'Suspend sign-ups'}</button></div></li>`).join('') || '<li class="muted">No schools yet.</li>'}</ul></div></section>
     <section class="card c-12"><div class="card-h"><h3>Reports</h3><span class="pill ${open.length ? 'acc' : ''}">${open.length} open</span></div><div class="card-b"><ul class="supp-list">${AD.reports.slice(0, 40).map(r => `<li><div style="min-width:0;flex:1"><div class="nm">${esc(r.kind)} <span class="muted" style="font-weight:400">· ${esc(r.byName)} (${esc(r.role)}${r.school ? ', ' + esc(Cloud.schoolName(r.school)) : ''})${r.aboutName ? ' · about ' + esc(r.aboutName) : ''}</span></div><div style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(r.text)}</div><div class="mac">${new Date(r.at).toLocaleString()}</div></div>${r.status === 'resolved' ? '<span class="pill good">Resolved</span>' : `<button class="btn btn-ghost btn-sm" data-act="ad-resolve" data-id="${esc(r.id)}">Mark resolved</button>`}</li>`).join('') || '<li class="muted">No reports.</li>'}</ul></div></section></div>`;
 }
 Object.assign(ACT, {
   'team-csv': () => teamCsv(),
+  'ad-copy': async () => { const t = pilotText(); try { await navigator.clipboard.writeText(t); toast('Copied.'); } catch (e) { openModal({ title: 'Pilot summary', body: `<p style="user-select:all">${esc(t)}</p>`, actions: [{ label: 'Close' }] }); } },
   'ad-resolve': async el => { try { await Cloud.gput('reports', el.dataset.id, { status: 'resolved', resolvedBy: Cloud.user.uid, resolvedAt: Date.now() }, true); const r = AD.reports.find(x => x.id === el.dataset.id); if (r) r.status = 'resolved'; coachDraw(); } catch (e) { toast(e.message, { type: 'err' }); } },
   'ad-susp': async el => { const s = AD.schools.find(x => x.id === el.dataset.id); if (!s) return; try { await Cloud.gput('schools', s.id, { suspended: !s.suspended }, true); s.suspended = !s.suspended; coachDraw(); toast(s.suspended ? 'New coach sign-ups are blocked.' : 'Sign-ups reopened.'); } catch (e) { toast(e.message, { type: 'err' }); } },
   'ad-code': el => { const s = AD.schools.find(x => x.id === el.dataset.id); if (!s) return;
