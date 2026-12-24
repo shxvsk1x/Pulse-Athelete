@@ -1523,10 +1523,25 @@ textarea.input { height: auto; padding: 10px 12px; resize: vertical; line-height
 .hp-item .ans { color: var(--ink-2); font-size: 14px; line-height: 1.55; padding: 0 28px 16px 0; max-width: 46em; }
 
 /* pilot summary (admin) */
-.pl-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.pl-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 12px; }
 .pl-stat { padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--sunk); }
 .pl-num { font-size: 30px; font-weight: 600; letter-spacing: -.02em; line-height: 1.1; }
 .pl-bars { display: flex; gap: 4px; align-items: flex-end; height: 84px; }
 .pl-bar { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; min-width: 0; }
 .pl-bar i { display: block; width: 100%; min-height: 2px; border-radius: 4px 4px 1px 1px; background: var(--ink-3); }
 .pl-bar span { font-size: 10px; color: var(--ink-4); font-family: var(--mono, monospace); }
+
+/* admin page */
+.ad-schools { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+.ad-school { display: flex; flex-direction: column; gap: 14px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--sunk); }
+.ad-none { border-style: dashed; background: transparent; }
+.ad-nm { font-size: 16px; font-weight: 600; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.ad-counts { display: flex; gap: 28px; }
+.ad-counts b { display: block; font-size: 28px; font-weight: 600; letter-spacing: -.02em; line-height: 1.1; margin-bottom: 2px; }
+.ad-acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; }
+.ad-reps { display: grid; }
+.ad-rep { display: flex; gap: 14px; align-items: flex-start; justify-content: space-between; padding: 14px 0; border-top: 1px solid var(--line); }
+.ad-rep:first-child { border-top: 0; padding-top: 0; }
+.ad-rep .nm { font-weight: 550; }
+.ad-rep .mac { font-size: 12.5px; color: var(--ink-3); margin-top: 4px; }
+@media (max-width: 560px) { .ad-rep { flex-direction: column; } }
