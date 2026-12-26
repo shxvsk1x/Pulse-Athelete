@@ -70,7 +70,7 @@ function apTrainDays(t, raw) {
     const to = free.map(x => ({ x, s: Math.min(...rest.map(r => dist(x, r))) })).sort((a, b) => b.s - a.s || a.x - b.x)[0];
     if (!to) return { html: `There’s no free day left to move it to.` };
     const next = [...rest, to.x].sort((a, b) => a - b);
-    return { html: `I can move your ${DAYS_L[d]} session to <b>${DAYS_L[to.x]}</b>, which keeps your rest days spread out. Your days would be <b>${apDayList(next)}</b>.`, apply: () => { p.days = next; rebuildMsg(); return `Done. You now train ${apDayList(next)}.`; } };
+    return { html: `No problem. Should I move ${DAYS_L[d]}’s workout to <b>${DAYS_L[to.x]}</b> instead? It is the free day that keeps your rest days spread out, so you recover between sessions. Your days would be <b>${apDayList(next)}</b>.`, acts: [`Yes, move it to ${DAYS_L[to.x]}`, 'No, leave it'], apply: () => { p.days = next; rebuildMsg(); return `Done. You now train ${apDayList(next)}.`; } };
   }
   // move one day to another: "move friday to saturday", "train saturday instead of friday"
   if (uniq.length === 2 && (moveW || has(t, 'instead of', 'rather than')) && (has(t, ' to ', 'instead of', 'rather than', 'onto'))) {
@@ -97,6 +97,7 @@ function apTrainDays(t, raw) {
 function apShape(raw, timed) {
   const r = raw.toLowerCase().replace(/[–—]/g, '-'), out = {}; let m;
   if ((m = r.match(/\b(\d{1,2})\s*x\s*(\d{1,2})(?:\s*-\s*(\d{1,2}))?\b/))) { out.sets = +m[1]; out.reps = m[3] ? `${m[2]}–${m[3]}` : m[2]; }
+  if (!out.sets && (m = r.match(/\b(\d{1,2})\s*sets?\s*(?:to|into|->)\s*(\d{1,2})\b/) || r.match(/\bfrom\s*(\d{1,2})\s*to\s*(\d{1,2})\s*sets?\b/))) out.sets = +m[2];   // “change 3 sets to 6”
   if (!out.sets && (m = r.match(/\b(\d{1,2})\s*sets?\b/))) out.sets = +m[1];
   if (!out.reps && (m = r.match(/sets?\s*of\s*(\d{1,2})(?:\s*(?:-|to)\s*(\d{1,2}))?\b/))) out.reps = m[2] ? `${m[1]}–${m[2]}` : m[1];
   if (!out.reps && (m = r.match(/\b(\d{1,2})(?:\s*(?:-|to)\s*(\d{1,2}))?\s*reps?\b/))) out.reps = m[2] ? `${m[1]}–${m[2]}` : m[1];
@@ -104,6 +105,34 @@ function apShape(raw, timed) {
   if (rm) out.rest = Math.round(+rm[1] * (/^m/.test(rm[2]) ? 60 : 1));
   else if (timed && (m = r.match(/\b(\d{2,3})(?:\s*-\s*(\d{2,3}))?\s*(?:s|sec|secs|seconds)\b/))) out.hold = m[2] ? `${m[1]}–${m[2]} s` : `${m[1]} s`;
   return out;
+}
+/* does this change keep helping the goal? returns the reasons it would not */
+function apJudge(e, nw, p) {
+  const goal = p.goal, isC = COMPOUND.has(e.pat), isP = e.pat === 'power', timed = / s$| m$/.test(String(nw.reps));
+  const rn = String(nw.reps).replace(/ s$| m$/, '').split('–').map(Number), lo = rn[0], hi = rn[rn.length - 1], beg = p.exp === 'beg';
+  const why = [];
+  if (isP) {
+    if (nw.sets > 4) why.push('Power work (jumps and throws) only trains speed while you are fresh. After about 4 sets the reps get slower and you stop practising explosiveness.');
+    if (!timed && hi > 6) why.push('Explosive exercises work best at low reps (3 to 6). Higher reps turn them into tiring conditioning.');
+    if (nw.rest < 60) why.push('Power needs full recovery between sets, at least a minute, or the reps lose speed.');
+    return why;
+  }
+  if (nw.sets >= 6) why.push(`${nw.sets} sets of one exercise gives you a lot more fatigue than extra progress. Most of the benefit comes from the first 3 to 4 hard sets, and the rest eats into recovery for your other lifts.`);
+  else if (beg && nw.sets > 4 && isC) why.push('As someone newer to lifting, 4 sets or fewer on a main lift is plenty. Your technique and recovery are the limit, not the volume.');
+  if (nw.sets === 1 && isC && ['muscle', 'strength', 'speed'].includes(goal)) why.push(`One set of a main lift is too little to push your ${GOALS[goal].label.toLowerCase()} goal forward. Two to three hard sets is the minimum that reliably works.`);
+  if (!timed) {
+    if (goal === 'strength' && isC && hi > 8) why.push('For getting stronger on a main lift, heavy sets of about 3 to 6 reps work best. Above 8 reps you build more endurance than strength.');
+    if (goal === 'speed' && isC && hi > 8) why.push('For speed and explosiveness, your strength lifts should stay heavy and low in reps (about 3 to 6). High reps make you fatigued, not faster.');
+    if (goal === 'muscle' && isC && hi < 5) why.push('For building muscle, sets of 1 to 4 reps are too heavy and too short to give enough muscle tension. About 6 to 12 reps works best.');
+    if (goal === 'muscle' && hi > 20) why.push('For building muscle, sets above about 20 reps are limited by breathing and burning, not by the muscle working hard. About 6 to 15 reps works best.');
+    if (goal === 'endurance' && !isC && hi < 8) why.push('For endurance, lower reps do less for you than higher reps (12 or more) with shorter rests.');
+    if (goal === 'endurance' && isC && hi < 5) why.push('For endurance, very low reps are the opposite of what you are training for. Keep main lifts in the 8 to 15 rep range.');
+    if (goal === 'lean' && hi < 6 && isC) why.push('For leaning out, very heavy low-rep sets burn few calories. Moderate reps (8 to 15) with short rests keep muscle and burn more.');
+  }
+  if (isC && goal === 'strength' && nw.rest < 90) why.push('Heavy strength sets need at least 90 seconds, ideally 2 to 3 minutes, to recover. With less rest your next sets get weaker.');
+  if (isC && (goal === 'muscle' || goal === 'speed') && nw.rest < 60) why.push('Main lifts need at least a minute to recover, or later sets get weaker and you grow less.');
+  if (['endurance', 'lean'].includes(goal) && nw.rest > 120) why.push('For your goal, long rests let your heart rate drop and take away the conditioning effect. Keep rests to about 2 minutes or less.');
+  return why;
 }
 function apOverride(t, raw) {
   if (!/\d/.test(raw)) return null;
@@ -132,12 +161,15 @@ function apOverride(t, raw) {
   if (sh.rest) { if (sh.rest < 15 || sh.rest > 300) bad.push('Rest can be 15 seconds to 5 minutes.'); else ov.rest = sh.rest; }
   if (bad.length) return { html: bad.join(' ') };
   if (!Object.keys(ov).length) return null;
+  if ((!ov.sets || ov.sets === e.sets) && (!ov.reps || ov.reps === e.reps) && (!ov.rest || ov.rest === e.rest)) return { html: `${esc(e.n)} is already ${e.sets} × ${esc(e.reps)}, ${e.rest >= 60 ? fmt1(e.rest / 60) + ' min' : e.rest + ' s'} rest, so nothing to change.` };
   const cur = `${e.sets} × ${e.reps}, ${e.rest >= 60 ? fmt1(e.rest / 60) + ' min' : e.rest + ' s'} rest`;
   const nw = { sets: ov.sets || e.sets, reps: ov.reps || e.reps, rest: ov.rest || e.rest };
-  const warn = nw.sets >= e.sets + 2 ? ' That is a big jump in volume, so add it gradually and watch your recovery.' : '';
-  return { html: `I can change <b>${esc(e.n)}</b> from ${esc(cur)} to <b>${nw.sets} × ${esc(nw.reps)}, ${nw.rest >= 60 ? fmt1(nw.rest / 60) + ' min' : nw.rest + ' s'} rest</b>, in every session it appears in.${warn} Pulse still adjusts the weight from how your sets feel.`, apply: () => { S.over = S.over || {}; S.over[e.n.toLowerCase()] = Object.assign(S.over[e.n.toLowerCase()] || {}, ov); rebuildMsg(); return `Done. ${esc(e.n)} is now ${nw.sets} × ${esc(nw.reps)}, ${nw.rest >= 60 ? fmt1(nw.rest / 60) + ' min' : nw.rest + ' s'} rest.`; } };
+  const fmtR = r => r >= 60 ? fmt1(r / 60) + ' min' : r + ' s', goalL = GOALS[p.goal].label.toLowerCase();
+  const want = `<b>${nw.sets} × ${esc(nw.reps)}, ${fmtR(nw.rest)} rest</b>`, bad2 = apJudge(e, nw, p), jump = nw.sets >= e.sets + 2;
+  const run = () => { S.over = S.over || {}; S.over[e.n.toLowerCase()] = Object.assign(S.over[e.n.toLowerCase()] || {}, ov); rebuildMsg(); return `Done. ${esc(e.n)} is now ${nw.sets} × ${esc(nw.reps)}, ${fmtR(nw.rest)} rest.`; };
+  if (bad2.length) return { html: `I checked this against your goal (${esc(goalL)}), and I wouldn’t make this change to <b>${esc(e.n)}</b> (now ${esc(cur)}).<br><br>${bad2.map(x => '• ' + esc(x)).join('<br>')}<br><br>Do you still want me to change it to ${want} anyway?`, acts: ['Yes, change it anyway', 'No, keep it as it is'], apply: run };
+  return { html: `I checked this against your goal (${esc(goalL)}), and it still fits. Should I change <b>${esc(e.n)}</b> from ${esc(cur)} to ${want}, in every session it appears in?${jump ? ' It is a big jump in volume, so watch your recovery.' : ''} Pulse still adjusts the weight from how your sets feel.`, acts: ['Yes, change it', 'No, keep it as it is'], apply: run };
 }
-
 /* ---------- add and remove exercises ---------- */
 function apTargets(t) {
   const sess = apSessions();
@@ -204,15 +236,15 @@ function apBody(t, raw) {
     if (kg < 30 || kg > 150) return { html: `Pulse takes body weights between 30 and 150 kg. Check the number and tell me again.` };
     if (Math.abs(kg - +p.weight) < 0.05) return { html: `You’re already logged at ${fmt1(p.weight)} kg.` };
     const d = kg - +p.weight, T = targets(p, true);
-    return { html: `Update your weight from ${fmt1(p.weight)} kg to <b>${fmt1(kg)} kg</b>? That also logs today’s weigh-in and resizes your food and water targets.${Math.abs(d) >= 8 ? ' That is a big change, so check the scale reading first.' : ''}`, apply: () => { p.weight = kg; upsertWeight(today(), kg); const N = targets(p, true); return `Done. Weight is ${fmt1(kg)} kg. Your daily target is now ${fmtN(N.kcal)} kcal and ${N.protein} g protein.`; } };
+    return { html: `You said you weigh <b>${fmt1(kg)} kg</b>. Is that right? If so, should I update it from ${fmt1(p.weight)} kg? It also logs today’s weigh-in and resizes your food and water targets.${Math.abs(d) >= 8 ? ' That is a big change, so check the scale reading first.' : ''}`, acts: [`Yes, update to ${fmt1(kg)} kg`, 'No, leave it'], apply: () => { p.weight = kg; upsertWeight(today(), kg); const N = targets(p, true); return `Done. Weight is ${fmt1(kg)} kg. Your daily target is now ${fmtN(N.kcal)} kcal and ${N.protein} g protein.`; } };
   }
-  const hm = r.match(/(\d{3})\s*(?:cm|centimet\w+)\b/), ft = r.match(/\b(\d)\s*(?:ft|feet|foot|')\s*(\d{1,2})?\s*(?:in|inch|inches|")?/);
+  const hm = r.match(/(\d{3})\s*(?:cm|centimet\w+)\b/) || (has(t, 'height', 'tall') ? r.match(/\b(1[2-9]\d|2[0-2]\d)\b(?!\s*(?:kg|lb))/) : null), ft = r.match(/\b(\d)\s*(?:ft|feet|foot|')\s*(\d{1,2})?\s*(?:in|inch|inches|")?/);
   if (has(t, 'height', 'tall', 'grown') || (hm && has(t, 'i am', "i'm", 'i m'))) {
     let cm = hm ? +hm[1] : ft ? Math.round((+ft[1] * 12 + (+ft[2] || 0)) * 2.54) : 0;
     if (!cm) return null;
     if (cm < 120 || cm > 220) return { html: `Pulse takes heights between 120 and 220 cm. Check the number and tell me again.` };
     if (cm === +p.height) return { html: `You’re already set at ${p.height} cm.` };
-    return { html: `Update your height from ${p.height} cm to <b>${cm} cm</b>? It resizes your calorie target slightly.`, apply: () => { p.height = cm; return `Done. Height is ${cm} cm.`; } };
+    return { html: `You said you are <b>${cm} cm</b> tall. Is that right? If so, should I update it from ${p.height} cm? It resizes your calorie target slightly.`, acts: [`Yes, update to ${cm} cm`, 'No, leave it'], apply: () => { p.height = cm; return `Done. Height is ${cm} cm.`; } };
   }
   return null;
 }
