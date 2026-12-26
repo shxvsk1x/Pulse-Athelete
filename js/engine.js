@@ -282,10 +282,12 @@ function buildSession(p, tKey, sIdx, phaseI, swaps = {}) {
   slots = slots.slice(0, usePower ? perTime - 1 : perTime);
   if (usePower) slots.unshift('power:' + (sIdx % 2));
   const used = new Set(), exs = [];
+  const st = typeof S !== 'undefined' && S && S.profile === p ? S : {}, over = st.over || {}, adds = st.adds || {}, drops = st.drops || {};
   slots.forEach((spec, i) => {
     const [pat, v] = spec.split(':');
     const c = candidates(pat, p); if (!c.length) return;
     const key = tKey + '|' + i;
+    if (drops[key]) return;
     let k = ((+v || 0) + (swaps[key] || 0)) % c.length, guard = 0;
     while (used.has(c[k].n) && guard++ < c.length) k = (k + 1) % c.length;
     if (used.has(c[k].n)) return;
@@ -299,9 +301,25 @@ function buildSession(p, tKey, sIdx, phaseI, swaps = {}) {
     if (e.unit === 's') reps = p.goal === 'endurance' ? '40–60 s' : '30–45 s';
     if (e.unit === 'm') reps = '30 m';
     if (pat === 'core' && !e.unit) reps = '8–12';
-    const rest = isP ? 90 : isC ? sc.rc : sc.ra;
+    let rest = isP ? 90 : isC ? sc.rc : sc.ra;
     const rpe = clamp(sc.rpe + ph.rpe + (+p.rpeAdj || 0) - (isP ? 1 : 0), 5, 9.5);
+    const ov = over[e.n.toLowerCase()];
+    if (ov) { if (ov.sets) sets = ov.sets; if (ov.reps) reps = ov.reps; if (ov.rest) rest = ov.rest; }
     exs.push({ slot: i, key, pat, n: e.n, cue: e.cue, sets, reps, rest, rpe, alts: c.length });
+  });
+  // exercises the athlete asked Pulse to add to this session (only while they still fit the kit and injuries)
+  (adds[tKey] || []).forEach(name => {
+    const e = EX.find(x => x.n === name); if (!e || used.has(e.n)) return;
+    if (!e.eq.some(alt => alt.every(k => kitOf(p).includes(k))) || e.avoid.some(a => injuriesOf(p).includes(a))) return;
+    used.add(e.n);
+    const isC = COMPOUND.has(e.p), lv = LVL[p.exp] || 1;
+    let sets = isC ? (lv === 1 ? 3 : lv === 2 ? 3 : 4) : (lv === 1 ? 2 : 3), reps = isC ? sc.comp : sc.acc, rest = isC ? sc.rc : sc.ra;
+    if (e.unit === 's') reps = p.goal === 'endurance' ? '40–60 s' : '30–45 s';
+    if (e.unit === 'm') reps = '30 m';
+    if (e.p === 'core' && !e.unit) reps = '8–12';
+    const ov = over[e.n.toLowerCase()];
+    if (ov) { if (ov.sets) sets = ov.sets; if (ov.reps) reps = ov.reps; if (ov.rest) rest = ov.rest; }
+    exs.push({ slot: 50 + exs.length, key: tKey + '|add|' + e.n, pat: e.p, n: e.n, cue: e.cue, sets, reps, rest, rpe: clamp(sc.rpe + ph.rpe + (+p.rpeAdj || 0), 5, 9.5), alts: 1, added: true });
   });
   const blocks = [];
   (p.extra || []).forEach((g, gi) => {

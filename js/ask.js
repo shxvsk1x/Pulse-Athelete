@@ -4,7 +4,7 @@
    change helps the athlete progress; it says no to changes that do not.
    ========================================================= */
 const ASK = { pending: {}, typing: false };
-const ASK_SUGGEST = ['How much protein do I need?', 'What should I eat before training?', 'Make my workouts harder', 'Swap an exercise', 'Is creatine safe for me?', 'Can I eat pizza?', 'How much water should I drink?', 'I’m sore, should I train?'];
+const ASK_SUGGEST = ['How much protein do I need?', 'What should I eat before training?', 'Make my workouts harder', 'Swap an exercise', 'Add calf raises to my plan', 'I can’t train on Friday', 'Is creatine safe for me?', 'Can I eat pizza?', 'How much water should I drink?', 'I’m sore, should I train?'];
 
 VIEWS.ask = () => {
   const chat = S.chat || [];
@@ -74,6 +74,9 @@ function askBot(raw) {
     return { html };
   }
 
+  /* allergies and food likes: before the under-eating guard, because “I don't eat eggs” is a preference, not skipping meals */
+  { const fp = apAllergy(t) || apFoodPref(t, raw); if (fp) return fp; }
+
   /* eating less / skipping meals: never encourage it */
   if (has(t, 'starv', 'skip meal', 'skip breakfast', 'skip lunch', 'skip dinner', 'not eat', "don't eat", 'stop eating', 'crash diet', 'eat less', 'eat nothing', 'fasting', 'fast for', 'lose weight fast', 'lose weight quick', 'cut calories', 'only water')) {
     return { html: `I won’t help with eating less than your body needs. Under-eating while you train <b>slows growth, drains energy, weakens bones and shrinks muscle</b>, which is the opposite of what you are training for.<br><br>Your targets are already set so you make steady progress safely, and Pulse checks your weigh-ins every week and adjusts them if needed. If food or your body shape is on your mind a lot, it really helps to talk to a parent, your coach or a doctor.` };
@@ -99,6 +102,7 @@ function askBot(raw) {
   }
 
   /* plan edits */
+  { const pe = askPlanEdits(t, raw); if (pe) return pe; }
   const lvlFix = has(t, 'harder', 'more intense', 'too easy', 'not hard', 'push me', 'intensity up', 'more difficult', 'heavier');
   const easier = has(t, 'easier', 'too hard', 'less intense', 'too difficult', 'too tough', 'tone it down', 'lighter');
   if (lvlFix) {
@@ -192,7 +196,7 @@ function askBot(raw) {
   if (has(t, 'taller', 'grow', 'height', 'stunt')) return { html: `Lifting with good technique does <b>not</b> stunt growth; that is a myth. Height is mostly genetic, but you give yourself the best chance with enough sleep, enough food (especially protein and calcium) and not under-eating.` };
   if (has(t, 'warm up', 'warmup', 'stretch')) return { html: `Every session starts with a 6-minute RAMP warm-up: raise your heart rate, activate glutes and upper back, mobilise hips and spine, then a couple of lighter sets of your first lift. Save long static stretches for after training or rest days.` };
   if (has(t, 'motivat', 'lazy', "don't feel like", 'give up', 'bored', 'cant be bothered', "can't be bothered")) return { html: `Totally normal. Make it small: commit to the warm-up and the first exercise only. Most days you’ll finish once you start. You’re on a ${weekStreak()}-week streak of full weeks${weekStreak() ? ', so protect it' : ''}. Progress comes from showing up, not from perfect sessions.` };
-  if (has(t, 'hello', ' hi ', 'hey', 'help', 'what can you')) return { html: askIntro() + `<br><br>I can also change your plan: swap exercises, make sessions harder, change your training days, switch your diet or goal. I’ll only do it if it helps you progress.` };
+  if (has(t, 'hello', ' hi ', 'hey', 'help', 'what can you')) return { html: askIntro() + `<br><br>I can also change your plan: swap, add or remove exercises, change sets, reps and rest for one exercise, move your training days, make sessions harder, update your weight, height or equipment, leave foods out of your meals, or switch your diet or goal. I’ll only do it if it helps you progress.` };
   if (has(t, 'thank', 'thanks', 'cool', 'great', 'nice')) return { html: `Any time. Go get it, ${esc(p.name)}.` };
   return { html: `I’m not sure about that one. I’m best at questions about <b>food, water, training, recovery and your plan</b>. Try one of the suggestions below, or ask your coach for anything else.` };
 }
