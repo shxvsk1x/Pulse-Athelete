@@ -209,7 +209,7 @@ const Sync = {
 };
 function migrateState(st) {
   st.log = st.log || {}; st.log.food = st.log.food || {}; st.log.water = st.log.water || {}; st.log.drinks = st.log.drinks || {}; st.log.check = st.log.check || {}; st.log.weight = st.log.weight || []; st.log.sessions = st.log.sessions || [];
-  st.swaps = st.swaps || {}; st.glasses = st.glasses || []; st.supps = st.supps || []; st.mealSwaps = st.mealSwaps || {}; st.adjust = st.adjust || [];
+  st.swaps = st.swaps || {}; st.over = st.over || {}; st.adds = st.adds || {}; st.drops = st.drops || {}; st.mealPrefs = st.mealPrefs || { avoid: [], love: {} }; st.glasses = st.glasses || []; st.supps = st.supps || []; st.mealSwaps = st.mealSwaps || {}; st.adjust = st.adjust || [];
   const p = st.profile;
   if (p && !Array.isArray(p.gear) && p.where !== 'gym') { p.gear = []; const map = { dumbbell: 'dumbbells', barbell: 'barbell', rack: 'squat-rack', bench: 'flat-bench', kettlebell: 'kettlebells', cable: 'cable-stack', machine: 'leg-press', pullup: 'pullup-bar', band: 'bands', box: 'plyo-box', medball: 'medball' }; (p.equip || []).forEach(k => { if (map[k]) p.gear.push(map[k]); if (k === 'machine') p.gear.push('lat-pulldown'); }); }
   if (p && !p.startDate && p.createdAt) p.startDate = iso(mondayOf(new Date(p.createdAt)));   // plans made before start dates keep the weeks they already had

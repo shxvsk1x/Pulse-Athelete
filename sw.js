@@ -1,6 +1,6 @@
 /* Pulse service worker: the app opens offline. Same-origin files are served from cache and refreshed in the background.
    Firebase, fonts and videos always go to the network. Bump VERSION to force everyone onto fresh files. */
-const VERSION = 'pulse-v5';
+const VERSION = 'pulse-v6';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'favicon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL).catch(() => {})).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

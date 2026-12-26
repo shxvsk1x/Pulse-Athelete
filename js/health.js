@@ -63,18 +63,26 @@ function mealScore(t, goal) {
   return w[0] * pd + w[1] * cs + w[2] * (t.kcal / 600) - (fs > 0.45 ? 0.5 : 0);
 }
 function mealOptions(p, meal) {
-  const pool = MEAL_POOL[meal].filter(c => c.every(id => FOODS[id] && foodOk(id, p)));
+  const mp = (typeof S !== 'undefined' && S && S.profile === p && S.mealPrefs) || { avoid: [], love: {} };
+  let pool = MEAL_POOL[meal].filter(c => c.every(id => FOODS[id] && foodOk(id, p)));
+  const kept = pool.filter(c => !c.some(id => (mp.avoid || []).includes(id)));
+  if (kept.length >= 2) pool = kept;   // foods the athlete asked to leave out, unless that would leave almost nothing
   const minPd = { lean: 0.17, muscle: 0.14, strength: 0.14 }[p.goal] || 0.11;
   const rated = pool.map(c => { const t = sumFoods(c.map(id => ({ id, s: 1 }))); return { c, t, score: mealScore(t, p.goal) }; });
   let fit = rated.filter(r => r.t.p * 4 / r.t.kcal >= (meal === 'Snack' ? minPd - 0.05 : minPd));
   if (fit.length < 3) fit = rated;   // tiny diets: show everything that fits the diet
-  return fit.sort((a, b) => b.score - a.score);
+  fit.sort((a, b) => b.score - a.score);
+  const love = (mp.love || {})[meal] || [];
+  if (love.length) { const has = r => r.c.some(id => love.includes(id)); fit = fit.filter(has).concat(fit.filter(r => !has(r))); }   // foods they asked for at this meal come first
+  return fit;
 }
 /* the meal shown for a day: a stable start per day, then each swap moves to the next option */
 function mealFor(p, ds, meal, swaps = 0) {
   const opts = mealOptions(p, meal);
   if (!opts.length) return null;
-  const seed = (parseIso(ds).getDate() * 7 + meal.length) % Math.min(opts.length, 4);   // start among the best few
+  const lv = (typeof S !== 'undefined' && S && S.profile === p && S.mealPrefs && (S.mealPrefs.love || {})[meal]) || [];
+  const nLove = lv.length ? opts.filter(o => o.c.some(id => lv.includes(id))).length : 0;
+  const seed = (parseIso(ds).getDate() * 7 + meal.length) % Math.min(nLove || opts.length, 4);   // start among the best few (the ones with a food they asked for, if any)
   const i = (seed + swaps) % opts.length;
   const o = opts[i], T = targets(p, !!(S && S.profile === p && sessionFor(parseIso(ds))));
   const want = T.kcal * MEAL_META[meal].share;

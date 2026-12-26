@@ -426,7 +426,7 @@ function finishOnboarding() {
   const rebuilding = UI.rebuilding && REAL && REAL.profile;
   if (rebuilding) {
     profile.createdAt = REAL.profile.createdAt; profile.startDate = REAL.profile.startDate || iso(new Date(REAL.profile.createdAt));
-    S = REAL; S.profile = profile; S.swaps = {}; S.active = null;
+    S = REAL; S.profile = profile; S.swaps = {}; S.over = {}; S.adds = {}; S.drops = {}; S.active = null;
     if (+profile.weight !== (S.log.weight[S.log.weight.length - 1] || {}).kg) upsertWeight(today(), +profile.weight);
   } else {
     profile.createdAt = Date.now(); profile.startDate = today();
